@@ -67,6 +67,14 @@ A arquitetura separa claramente as camadas de **Apresentação (`Main`)**, **Con
 
 O diagrama abaixo consolida tanto os estereótipos de **Análise BCE (`Fronteira`, `Controle`, `Entidade`)** quanto a identificação explícita de todos os **Padrões de Projeto (`Singleton`, `Facade`, `Repository`, `AbstractFactory`, `FactoryMethod`, `Adapter`, `TemplateMethod`)**:
 
+**Legenda de cores por padrão:**
+* **Azul (`#dbeafe`):** Singleton & Facade (`FacadeSingletonController`)
+* **Amarelo (`#fef9c3`):** Abstract Factory & Factory Method (`RepositoryFactory`, `RamRepositoryFactory`, `SQLiteRepositoryFactory`, `EntityFactory`)
+* **Verde (`#dcfce7`):** Template Method (`RelatorioEstatisticaAcessoTemplate`, `RelatorioAcessoHTML`, `RelatorioAcessoPDF`)
+* **Roxo (`#f3e8ff`):** Adapter (`AppLogger`, `JavaUtilLoggerAdapter`, `JavaUtilLogger`)
+* **Laranja (`#ffedd5`):** Repository (`UsuarioRepository`, `UsuarioRepositoryRam`, `UsuarioRepositorySQLite`, `ProdutoRepository`, `ProdutoRepositoryRAM`, `ProdutoRepositorySQLite`)
+
+
 ```mermaid
 classDiagram
     direction TB
@@ -85,7 +93,7 @@ classDiagram
     %% CONTROLE CENTRAL: FACADE + SINGLETON
     %% ==========================================
     class FacadeSingletonController {
-        <<Controle / Facade & Singleton>>
+        <<Controle & / Facade Singleton>>
         -instance : FacadeSingletonController$
         -usuarioService : UsuarioService
         -produtoService : ProdutoService
@@ -115,7 +123,7 @@ classDiagram
     %% PADRAO ABSTRACT FACTORY & FACTORY METHOD
     %% ==========================================
     class RepositoryFactory {
-        <<Controle / AbstractFactory & FactoryMethod>>
+        <<Controle & / AbstractFactory FactoryMethod>>
         +criarUsuarioRepository() UsuarioRepository
         +criarProdutoRepository() ProdutoRepository
         +selecionarFactory(String modo)$ RepositoryFactory
@@ -203,7 +211,7 @@ classDiagram
     %% PADRAO TEMPLATE METHOD (RELATORIOS DE ACESSO)
     %% ==========================================
     class RelatorioEstatisticaAcessoTemplate {
-        <<Controle / TemplateMethod AbstractClass>>
+        <<Controle / AbstractClass TemplateMethod>>
         +gerarRelatorio(List~Usuario~ usuarios, int totalProdutos) String
         -calcularTotalAcessos(List~Usuario~ usuarios) int
         -identificarUsuarioMaisAtivo(List~Usuario~ usuarios) String
@@ -213,14 +221,14 @@ classDiagram
     }
 
     class RelatorioAcessoHTML {
-        <<Controle / TemplateMethod ConcreteClass>>
+        <<Controle / ConcreteClass TemplateMethod>>
         #montarCabecalho(String titulo, String dataHoraGeracao) String
         #montarCorpoEstatisticas(int, int, double, String, List~Usuario~) String
         #montarRodape(int totalEntidades) String
     }
 
     class RelatorioAcessoPDF {
-        <<Controle / TemplateMethod ConcreteClass>>
+        <<Controle / ConcreteClass TemplateMethod>>
         #montarCabecalho(String titulo, String dataHoraGeracao) String
         #montarCorpoEstatisticas(int, int, double, String, List~Usuario~) String
         #montarRodape(int totalEntidades) String
@@ -237,7 +245,7 @@ classDiagram
     }
 
     class JavaUtilLoggerAdapter {
-        <<Fronteira Infra / Adapter>>
+        <<Fronteira / Adapter Infra>>
         -adaptee : Logger
         +info(String operacao, String mensagem) void
         +aviso(String operacao, String mensagem) void
@@ -245,7 +253,7 @@ classDiagram
     }
 
     class JavaUtilLogger {
-        <<Fronteira Externa / Adaptee : java.util.logging.Logger>>
+        <<Fronteira / : Adaptee Externa java.util.logging.Logger>>
         +log(Level level, String msg) void
     }
 
@@ -253,7 +261,7 @@ classDiagram
     %% PADRAO REPOSITORY (CONTRATOS E INFRA)
     %% ==========================================
     class UsuarioRepository {
-        <<Fronteira / Repository Interface>>
+        <<Fronteira / Interface Repository>>
         +adicionar(Usuario usuario) void
         +buscarPorId(int id) Optional~Usuario~
         +listarTodos() List~Usuario~
@@ -263,7 +271,7 @@ classDiagram
     }
 
     class UsuarioRepositoryRam {
-        <<Fronteira Infra / Repository RAM>>
+        <<Fronteira / Infra RAM Repository>>
         -usuarios : Map~Integer, Usuario~
         +adicionar(Usuario usuario) void
         +buscarPorId(int id) Optional~Usuario~
@@ -274,7 +282,7 @@ classDiagram
     }
 
     class UsuarioRepositorySQLite {
-        <<Fronteira Infra / Repository SQLite>>
+        <<Fronteira / Infra Repository SQLite>>
         -URL : String$
         +adicionar(Usuario usuario) void
         +buscarPorId(int id) Optional~Usuario~
@@ -285,7 +293,7 @@ classDiagram
     }
 
     class ProdutoRepository {
-        <<Fronteira / Repository Interface>>
+        <<Fronteira / Interface Repository>>
         +salvar(Produto produto) Produto
         +buscarPorId(Long id) Optional~Produto~
         +listarTodos() List~Produto~
@@ -295,7 +303,7 @@ classDiagram
     }
 
     class ProdutoRepositoryRAM {
-        <<Fronteira Infra / Repository RAM>>
+        <<Fronteira / Infra RAM Repository>>
         -produtos : Map~Long, Produto~
         -geradorId : AtomicLong
         +salvar(Produto produto) Produto
@@ -307,7 +315,7 @@ classDiagram
     }
 
     class ProdutoRepositorySQLite {
-        <<Fronteira Infra / Repository SQLite>>
+        <<Fronteira / Infra Repository SQLite>>
         -URL : String$
         +salvar(Produto produto) Produto
         +buscarPorId(Long id) Optional~Produto~
@@ -410,4 +418,29 @@ classDiagram
     ProdutoRepository <|.. ProdutoRepositorySQLite : implements
 
     Usuario "1" <-- "0..*" Produto : pertence a (usuarioId)
+
+    %% ==========================================
+    %% CORES POR PADRAO DE PROJETO
+    %% ==========================================
+    style FacadeSingletonController fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+
+    style RepositoryFactory fill:#fef9c3,stroke:#a16207,stroke-width:2px
+    style RamRepositoryFactory fill:#fef9c3,stroke:#a16207,stroke-width:2px
+    style SQLiteRepositoryFactory fill:#fef9c3,stroke:#a16207,stroke-width:2px
+    style EntityFactory fill:#fef9c3,stroke:#a16207,stroke-width:2px
+
+    style RelatorioEstatisticaAcessoTemplate fill:#dcfce7,stroke:#15803d,stroke-width:2px
+    style RelatorioAcessoHTML fill:#dcfce7,stroke:#15803d,stroke-width:2px
+    style RelatorioAcessoPDF fill:#dcfce7,stroke:#15803d,stroke-width:2px
+
+    style AppLogger fill:#f3e8ff,stroke:#7e22ce,stroke-width:2px
+    style JavaUtilLoggerAdapter fill:#f3e8ff,stroke:#7e22ce,stroke-width:2px
+    style JavaUtilLogger fill:#f3e8ff,stroke:#7e22ce,stroke-width:2px
+
+    style UsuarioRepository fill:#ffedd5,stroke:#c2410c,stroke-width:2px
+    style UsuarioRepositoryRam fill:#ffedd5,stroke:#c2410c,stroke-width:2px
+    style UsuarioRepositorySQLite fill:#ffedd5,stroke:#c2410c,stroke-width:2px
+    style ProdutoRepository fill:#ffedd5,stroke:#c2410c,stroke-width:2px
+    style ProdutoRepositoryRAM fill:#ffedd5,stroke:#c2410c,stroke-width:2px
+    style ProdutoRepositorySQLite fill:#ffedd5,stroke:#c2410c,stroke-width:2px
 ```
