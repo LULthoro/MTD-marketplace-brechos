@@ -1,6 +1,5 @@
 # Requisitos Não Funcionais
 
-**Versão:** 1.0 | **Status:** Atualizado |
 
 ### RNF01 – Persistência Plugável / Suporte a Múltiplos Motores (Arquitetura & Design)
 * **Descrição:** A arquitetura do sistema deve suportar a alternância entre modos de persistência (em memória RAM para testes/desenvolvimento e banco de dados relacional SQLite para produção/persistência).
