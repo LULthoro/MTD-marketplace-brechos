@@ -12,12 +12,12 @@ import java.util.List;
 /**
  * <<Entidade / Contexto do State>> Pedido do marketplace.
  *
- * Os dados da compra (id, comprador, valor) sao finais (RNF06). So o estado
+ * Os dados da compra (comprador e valor) sao finais (RNF06); o id e atribuido pelo repositorio. So o estado
  * muda, e cada mudanca fica registrada no historico de auditoria.
  */
 public class Pedido {
 
-    private final Long id;
+    private Long id;
     private final Long compradorId;
     private final BigDecimal valorTotal;
     private EstadoPedido estado;
@@ -36,6 +36,19 @@ public class Pedido {
     public void entregar() { transitar(estado.entregar()); }
     public void cancelar() { transitar(estado.cancelar()); }
 
+    /**
+     * Reconstroi um Pedido ja existente (ex.: lido do banco de dados), mantendo
+     * o estado e o historico salvos. Nao registra novo evento de criacao.
+     */
+    public Pedido(Long id, Long compradorId, BigDecimal valorTotal,
+                  EstadoPedido estado, List<String> historico) {
+        this.id = id;
+        this.compradorId = compradorId;
+        this.valorTotal = valorTotal;
+        this.estado = estado;
+        this.historico.addAll(historico);
+    }
+
     private void transitar(EstadoPedido novo) {
         String anterior = estado.getNome();
         this.estado = novo;
@@ -47,6 +60,8 @@ public class Pedido {
     }
 
     public Long getId()               { return id; }
+    /** Usado pelo repositorio para atribuir o id gerado ao salvar. */
+    public void setId(Long id)        { this.id = id; }
     public Long getCompradorId()      { return compradorId; }
     public BigDecimal getValorTotal() { return valorTotal; }
     public String getStatus()         { return estado.getNome(); }
