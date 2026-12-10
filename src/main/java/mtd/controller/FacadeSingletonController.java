@@ -10,15 +10,19 @@ import mtd.command.usuario.DeletarUsuarioCommand;
 import mtd.memento.ProdutoCaretaker;
 import mtd.memento.ProdutoMemento;
 import mtd.factory.RepositoryFactory;
+import mtd.model.Pedido;
 import mtd.model.Produto;
 import mtd.model.Usuario;
+import mtd.repository.PedidoRepository;
 import mtd.repository.ProdutoRepository;
 import mtd.repository.UsuarioRepository;
+import mtd.service.PedidoService;
 import mtd.service.ProdutoService;
 import mtd.service.UsuarioService;
 import mtd.service.relatorio.RelatorioAcessoHTML;
 import mtd.service.relatorio.RelatorioAcessoPDF;
 import mtd.service.relatorio.RelatorioEstatisticaAcessoTemplate;
+import mtd.validator.PedidoValidator;
 import mtd.validator.ProdutoValidator;
 import mtd.validator.UsuarioValidator;
 
@@ -48,6 +52,7 @@ public class FacadeSingletonController {
 
     private final UsuarioService usuarioService;
     private final ProdutoService produtoService;
+    private final PedidoService pedidoService;
 
     /** Invoker do padrão Command — executa e registra cada operação. */
     private final CommandInvoker invoker = new CommandInvoker();
@@ -55,16 +60,19 @@ public class FacadeSingletonController {
     /** Caretaker do padrão Memento — custodia o último estado de Produto. */
     private final ProdutoCaretaker produtoCaretaker = new ProdutoCaretaker();
 
-    private FacadeSingletonController(UsuarioService usuarioService, ProdutoService produtoService) {
+    private FacadeSingletonController(UsuarioService usuarioService, ProdutoService produtoService,
+                                      PedidoService pedidoService) {
         this.usuarioService = usuarioService;
         this.produtoService = produtoService;
+        this.pedidoService = pedidoService;
     }
 
-    public static FacadeSingletonController getInstance(UsuarioService usuarioService, ProdutoService produtoService) {
+    public static FacadeSingletonController getInstance(UsuarioService usuarioService, ProdutoService produtoService,
+                                                        PedidoService pedidoService) {
         if (instance == null) {
             synchronized (FacadeSingletonController.class) {
                 if (instance == null) {
-                    instance = new FacadeSingletonController(usuarioService, produtoService);
+                    instance = new FacadeSingletonController(usuarioService, produtoService, pedidoService);
                 }
             }
         }
@@ -77,11 +85,14 @@ public class FacadeSingletonController {
                 if (instance == null) {
                     UsuarioRepository usuarioRepo = repositoryFactory.criarUsuarioRepository();
                     ProdutoRepository produtoRepo = repositoryFactory.criarProdutoRepository();
+                    PedidoRepository pedidoRepo = repositoryFactory.criarPedidoRepository();
 
                     UsuarioService uService = new UsuarioService(usuarioRepo, new UsuarioValidator());
                     ProdutoService pService = new ProdutoService(produtoRepo, new ProdutoValidator());
 
-                    instance = new FacadeSingletonController(uService, pService);
+                    PedidoService pedService = new PedidoService(pedidoRepo, new PedidoValidator());
+
+                    instance = new FacadeSingletonController(uService, pService, pedService);
                 }
             }
         }
@@ -182,6 +193,38 @@ public class FacadeSingletonController {
     /** Encapsula a remoção em {@link DeletarProdutoCommand} e despacha ao Invoker. */
     public void deletarProduto(Long id) {
         invoker.executar(new DeletarProdutoCommand(produtoService, id));
+    }
+
+    // -------------------------------------------------------------------------
+    // Pedidos — ciclo de vida controlado pelo padrao State (dentro de Pedido)
+    // -------------------------------------------------------------------------
+
+    public Pedido criarPedido(Pedido pedido) {
+        return pedidoService.criarPedido(pedido);
+    }
+
+    public Optional<Pedido> buscarPedidoPorId(Long id) {
+        return pedidoService.buscarPorId(id);
+    }
+
+    public List<Pedido> listarTodosPedidos() {
+        return pedidoService.listarTodosPedidos();
+    }
+
+    public void pagarPedido(Long id) {
+        pedidoService.pagarPedido(id);
+    }
+
+    public void enviarPedido(Long id) {
+        pedidoService.enviarPedido(id);
+    }
+
+    public void entregarPedido(Long id) {
+        pedidoService.entregarPedido(id);
+    }
+
+    public void cancelarPedido(Long id) {
+        pedidoService.cancelarPedido(id);
     }
 
     // -------------------------------------------------------------------------

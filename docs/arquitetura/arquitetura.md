@@ -58,6 +58,7 @@ A arquitetura separa claramente as camadas de **Apresentação (`Main`)**, **Con
 | **4** | **Abstract Factory & Factory Method** | Criacional (GoF) | `<<Controle>>` | [`RepositoryFactory`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/factory/RepositoryFactory.java), [`RamRepositoryFactory`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/infra/factory/RamRepositoryFactory.java), [`SQLiteRepositoryFactory`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/infra/factory/SQLiteRepositoryFactory.java), [`EntityFactory`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/factory/EntityFactory.java) | Seleciona e instancia famílias de repositórios (`RAM` ou `SQLite`) e cria entidades (`Usuario`, `Produto`) sem acoplar o cliente às classes de `infra`. |
 | **5** | **Adapter** | Estrutural (GoF) | `<<Controle / Fronteira>>` | [`AppLogger`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/service/log/AppLogger.java) (*Target*), [`JavaUtilLoggerAdapter`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/infra/log/JavaUtilLoggerAdapter.java) (*Adapter*), `java.util.logging.Logger` (*Adaptee*) | Converte a interface da biblioteca de log (`java.util.logging.Logger`) para o contrato de domínio `AppLogger` consumido pelos `Services`. |
 | **6** | **Template Method** | Comportamental (GoF) | `<<Controle>>` | [`RelatorioEstatisticaAcessoTemplate`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/service/relatorio/RelatorioEstatisticaAcessoTemplate.java), [`RelatorioAcessoHTML`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/service/relatorio/RelatorioAcessoHTML.java), [`RelatorioAcessoPDF`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/service/relatorio/RelatorioAcessoPDF.java) | Define o esqueleto fixo (`final gerarRelatorio`) do cálculo de estatísticas de acesso dos usuários, delegando a formatação para as subclasses `HTML` e `PDF`. |
+| **7** | **State** | Comportamental (GoF) | `<<Controle>>` | [`EstadoPedido`](../../src/main/java/mtd/state/EstadoPedido.java) (*State*), [`AguardandoPagamento`](../../src/main/java/mtd/state/AguardandoPagamento.java), [`AguardandoEnvio`](../../src/main/java/mtd/state/AguardandoEnvio.java), [`Enviado`](../../src/main/java/mtd/state/Enviado.java), [`Entregue`](../../src/main/java/mtd/state/Entregue.java), [`Cancelado`](../../src/main/java/mtd/state/Cancelado.java) (*ConcreteStates*), [`Pedido`](../../src/main/java/mtd/model/Pedido.java) (*Context*) | O ciclo de vida do pedido (Aguardando Pagamento → Aguardando Envio → Enviado → Entregue, com Cancelado antes do envio) é controlado por classes de estado. Cada estado decide quais transições aceita; transições inválidas lançam `TransicaoInvalidaException`. Cada transição é registrada no histórico de auditoria do pedido (RNF06). |
 | **7** | **Command** | Comportamental (GoF) | `<<Controle>>` | [`Command`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/Command.java), [`CommandInvoker`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/CommandInvoker.java), [`CadastrarProdutoCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/produto/CadastrarProdutoCommand.java), [`AtualizarProdutoCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/produto/AtualizarProdutoCommand.java), [`DeletarProdutoCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/produto/DeletarProdutoCommand.java), [`AdicionarUsuarioCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/usuario/AdicionarUsuarioCommand.java), [`AtualizarUsuarioCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/usuario/AtualizarUsuarioCommand.java), [`DeletarUsuarioCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/usuario/DeletarUsuarioCommand.java) | Encapsula operações de usuários e produtos em objetos executáveis e invocados de forma desacoplada. |
 | **8** | **Memento** | Comportamental (GoF) | `<<Entidade / Controle>>` | [`ProdutoMemento`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/memento/ProdutoMemento.java), [`ProdutoCaretaker`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/memento/ProdutoCaretaker.java) | Preserva e restaura estados de um produto sem expor detalhes internos da sua representação. |
 
@@ -410,4 +411,79 @@ classDiagram
     ProdutoRepository <|.. ProdutoRepositorySQLite : implements
 
     Usuario "1" <-- "0..*" Produto : pertence a (usuarioId)
+
+    %% ==========================================
+    %% PADRAO STATE (PEDIDO)
+    %% ==========================================
+    class Pedido {
+        <<Entidade / State Context>>
+        -id : Long
+        -compradorId : Long
+        -valorTotal : BigDecimal
+        -estado : EstadoPedido
+        -historico : List~String~
+        +pagar() void
+        +enviar() void
+        +entregar() void
+        +cancelar() void
+        +getStatus() String
+        +getHistorico() List~String~
+    }
+
+    class EstadoPedido {
+        <<Controle / State>>
+        +getNome() String
+        +pagar() EstadoPedido
+        +enviar() EstadoPedido
+        +entregar() EstadoPedido
+        +cancelar() EstadoPedido
+        +deNome(String nome)$ EstadoPedido
+    }
+
+    class AguardandoPagamento { <<Controle / ConcreteState>> }
+    class AguardandoEnvio { <<Controle / ConcreteState>> }
+    class Enviado { <<Controle / ConcreteState>> }
+    class Entregue { <<Controle / ConcreteState>> }
+    class Cancelado { <<Controle / ConcreteState>> }
+
+    class TransicaoInvalidaException {
+        <<Exception>>
+    }
+
+    class PedidoService {
+        <<Controle / Business>>
+        +criarPedido(Pedido pedido) Pedido
+        +pagarPedido(Long id) void
+        +enviarPedido(Long id) void
+        +entregarPedido(Long id) void
+        +cancelarPedido(Long id) void
+    }
+
+    class PedidoRepository {
+        <<Fronteira / Repository Interface>>
+        +salvar(Pedido pedido) Pedido
+        +buscarPorId(Long id) Optional~Pedido~
+        +listarTodos() List~Pedido~
+        +atualizar(Pedido pedido) void
+        +contar() int
+    }
+
+    Pedido o-- "1" EstadoPedido : estado atual
+    EstadoPedido <|.. AguardandoPagamento
+    EstadoPedido <|.. AguardandoEnvio
+    EstadoPedido <|.. Enviado
+    EstadoPedido <|.. Entregue
+    EstadoPedido <|.. Cancelado
+    AguardandoPagamento ..> AguardandoEnvio : pagar
+    AguardandoPagamento ..> Cancelado : cancelar
+    AguardandoEnvio ..> Enviado : enviar
+    AguardandoEnvio ..> Cancelado : cancelar
+    Enviado ..> Entregue : entregar
+    EstadoPedido ..> TransicaoInvalidaException : lanca (padrao)
+    PedidoService --> "1" PedidoRepository : persiste via
+    PedidoService ..> Pedido : manipula
+    FacadeSingletonController *-- "1" PedidoService : unifica
+    PedidoRepository <|.. PedidoRepositoryRam : implements
+    PedidoRepository <|.. PedidoRepositorySQLite : implements
+    Usuario "1" <-- "0..*" Pedido : comprador (compradorId)
 ```
