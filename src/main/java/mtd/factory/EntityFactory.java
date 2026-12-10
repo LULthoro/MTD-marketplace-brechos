@@ -1,5 +1,6 @@
 package mtd.factory;
 
+import mtd.model.Pedido;
 import mtd.model.Produto;
 import mtd.model.Usuario;
 
@@ -12,6 +13,10 @@ public class EntityFactory {
 
     public static Usuario criarUsuario(int id, String nome, String email, String senha) {
         return new Usuario(id, nome, email, senha);
+    }
+
+    public static Pedido criarPedido(Long compradorId, BigDecimal valorTotal) {
+        return new Pedido(null, compradorId, valorTotal);
     }
 
     public static Produto criarProduto(Long id, String titulo, String descricao, BigDecimal preco, String tamanho, Long usuarioId) {
