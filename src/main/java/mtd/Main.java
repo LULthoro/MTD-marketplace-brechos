@@ -2,8 +2,10 @@ package mtd;
 
 import mtd.controller.FacadeSingletonController;
 import mtd.exception.DatabaseOperationException;
+import mtd.exception.TransicaoInvalidaException;
 import mtd.exception.ValidationException;
 import mtd.factory.EntityFactory;
+import mtd.model.Pedido;
 import mtd.model.Produto;
 import mtd.model.Usuario;
 
@@ -94,11 +96,41 @@ public class Main {
 
         System.out.println("\nHistorico de Commands executados: "
                 + facade.getInvoker().tamanhoHistorico() + " operacoes registradas.");
+        demonstrarPedidos(facade);
+
         System.out.println("\n=== 4. RELATORIO DE ACESSOS EM HTML (TEMPLATE METHOD) ===\n");
         System.out.println(facade.gerarRelatorioAcessoHTML());
 
         System.out.println("\n=== 5. RELATORIO DE ACESSOS EM PDF (TEMPLATE METHOD) ===\n");
         System.out.println(facade.gerarRelatorioAcessoPDF());
+    }
+
+    private static void demonstrarPedidos(FacadeSingletonController facade) {
+        System.out.println("\n=== PEDIDOS: CICLO DE VIDA (STATE) ===\n");
+
+        Pedido pedido = facade.criarPedido(EntityFactory.criarPedido(1L, new BigDecimal("185.40")));
+        System.out.println("[OK]   Pedido criado: " + pedido);
+
+        tentarTransicao("pagar", () -> facade.pagarPedido(pedido.getId()));
+        tentarTransicao("entregar (invalido: ainda nao enviado)", () -> facade.entregarPedido(pedido.getId()));
+        tentarTransicao("enviar", () -> facade.enviarPedido(pedido.getId()));
+        tentarTransicao("cancelar (invalido: ja enviado)", () -> facade.cancelarPedido(pedido.getId()));
+        tentarTransicao("entregar", () -> facade.entregarPedido(pedido.getId()));
+
+        facade.buscarPedidoPorId(pedido.getId()).ifPresent(p -> {
+            System.out.println("\nStatus final: " + p.getStatus());
+            System.out.println("Historico de auditoria:");
+            p.getHistorico().forEach(linha -> System.out.println("  - " + linha));
+        });
+    }
+
+    private static void tentarTransicao(String acao, Runnable operacao) {
+        try {
+            operacao.run();
+            System.out.println("[OK]   " + acao);
+        } catch (TransicaoInvalidaException e) {
+            System.out.println("[ERRO] " + acao + ": " + e.getMessage());
+        }
     }
 
     private static void tentarAdicionarUsuario(FacadeSingletonController facade, Usuario usuario) {
