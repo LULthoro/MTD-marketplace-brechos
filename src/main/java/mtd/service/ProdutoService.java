@@ -1,9 +1,11 @@
 package mtd.service;
 
+import mtd.exception.ValidationException;
 import mtd.infra.log.JavaUtilLoggerAdapter;
 import mtd.model.Produto;
 import mtd.repository.ProdutoRepository;
 import mtd.service.log.AppLogger;
+import mtd.strategy.FiltroProdutoStrategy;
 import mtd.validator.ProdutoValidator;
 
 import java.util.List;
@@ -43,6 +45,19 @@ public class ProdutoService {
 
     public List<Produto> listarTodosProdutos() {
         return produtoRepository.listarTodos();
+    }
+
+    /**
+     * Filtra os produtos do catálogo utilizando uma estratégia de busca/filtro (RF09 e RF10).
+     *
+     * @param strategy Estratégia de filtragem a ser aplicada.
+     * @return Lista de produtos que atendem ao critério da estratégia.
+     */
+    public List<Produto> filtrarProdutos(FiltroProdutoStrategy strategy) {
+        if (strategy == null) {
+            throw new ValidationException("A estrategia de filtro nao pode ser nula.");
+        }
+        return strategy.filtrar(produtoRepository.listarTodos());
     }
 
     public void atualizarProduto(Produto produto) {

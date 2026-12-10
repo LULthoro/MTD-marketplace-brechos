@@ -6,6 +6,10 @@ import mtd.exception.ValidationException;
 import mtd.factory.EntityFactory;
 import mtd.model.Produto;
 import mtd.model.Usuario;
+import mtd.strategy.FiltroCombinadoStrategy;
+import mtd.strategy.FiltroPorFaixaPrecoStrategy;
+import mtd.strategy.FiltroPorPalavraChaveStrategy;
+import mtd.strategy.FiltroPorTamanhoStrategy;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -75,7 +79,25 @@ public class Main {
         facade.deletarProduto(3L);
         System.out.println("[DELETE] Produto ID 3 removido do catalogo.");
 
-        System.out.println("\n=== 4. RESUMO FINAL DO SISTEMA (FACADE) ===\n");
+        System.out.println("\n=== 4. STRATEGY — BUSCA E FILTRAGEM DE PRODUTOS ===\n");
+
+        List<Produto> porPalavra = facade.filtrarProdutos(new FiltroPorPalavraChaveStrategy("Jaqueta"));
+        System.out.println("[STRATEGY Palavra-chave 'Jaqueta']: " + porPalavra.size() + " encontrado(s)");
+        porPalavra.forEach(p -> System.out.println("  - " + p.getTitulo() + " (R$ " + p.getPreco() + ")"));
+
+        List<Produto> porFaixa = facade.filtrarProdutos(
+                new FiltroPorFaixaPrecoStrategy(BigDecimal.ZERO, new BigDecimal("80.00")));
+        System.out.println("[STRATEGY Preco <= 80.00]: " + porFaixa.size() + " encontrado(s)");
+        porFaixa.forEach(p -> System.out.println("  - " + p.getTitulo() + " (R$ " + p.getPreco() + ")"));
+
+        List<Produto> combinado = facade.filtrarProdutos(new FiltroCombinadoStrategy(
+                new FiltroPorTamanhoStrategy("M"),
+                new FiltroPorFaixaPrecoStrategy(new BigDecimal("100.00"), new BigDecimal("150.00"))
+        ));
+        System.out.println("[STRATEGY Combinado (Tamanho M + 100..150)]: " + combinado.size() + " encontrado(s)");
+        combinado.forEach(p -> System.out.println("  - " + p.getTitulo() + " (R$ " + p.getPreco() + ")"));
+
+        System.out.println("\n=== 5. RESUMO FINAL DO SISTEMA (FACADE) ===\n");
 
         List<Usuario> usuarios = facade.listarTodosUsuarios();
         System.out.println("Usuarios ativos (" + usuarios.size() + "):");
