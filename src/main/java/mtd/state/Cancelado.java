@@ -7,4 +7,5 @@ public class Cancelado implements EstadoPedido {
     public String getNome() {
         return "Cancelado";
     }
+    /** é só isso mesmo, pelo menos por enquanto */
 }

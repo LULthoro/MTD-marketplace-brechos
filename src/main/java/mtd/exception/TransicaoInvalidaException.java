@@ -9,4 +9,5 @@ public class TransicaoInvalidaException extends RuntimeException {
     public TransicaoInvalidaException(String message) {
         super(message);
     }
+    /* O problema provavelmente não vai ta nunca aqui, é integração */
 }
