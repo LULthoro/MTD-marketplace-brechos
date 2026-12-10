@@ -12,6 +12,24 @@ public interface EstadoPedido {
 
     String getNome();
 
+    /**
+     * Reconstroi o estado a partir do nome salvo (ex.: lido do banco de dados).
+     * Mesmo estilo de fabrica estatica usado em RepositoryFactory.selecionarFactory.
+     */
+    static EstadoPedido deNome(String nome) {
+        if (nome == null) {
+            throw new IllegalArgumentException("O nome do estado nao pode ser nulo.");
+        }
+        return switch (nome) {
+            case "Aguardando Pagamento" -> new AguardandoPagamento();
+            case "Aguardando Envio" -> new AguardandoEnvio();
+            case "Enviado" -> new Enviado();
+            case "Entregue" -> new Entregue();
+            case "Cancelado" -> new Cancelado();
+            default -> throw new IllegalArgumentException("Estado de pedido desconhecido: " + nome);
+        };
+    }
+
     default EstadoPedido pagar() {
         throw transicaoInvalida("pagar");
     }
