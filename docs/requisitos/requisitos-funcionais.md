@@ -136,3 +136,10 @@ Cenário 13.1 (Consulta de Histórico pelo Comprador):
 Dado que o comprador acessa a aba "Meus Pedidos",
 Quando a página carrega,
 Então o sistema exibe a listagem dos seus pedidos ordenados por data, mostrando o status (ex: "Aguardando Envio", "Entregue"), itens compondo cada pedido e valor total.
+
+RELATÓRIOS, FRETE E NOTIFICAÇÕES
+
+RF14 - Geração de Relatório de Estatísticas de Acesso: O sistema deve gerar relatórios consolidados com as estatísticas de acesso e uso da plataforma em diferentes formatos de saída (como HTML e CSV/texto).
+
+Cenário 14.1 (Exportação de Relatório de Acessos):
+Dado que o administrador ou responsável solicita o relatório de estatísticas de acesso, quando seleciona o formato de exportação desejado, então o sistema gera o arquivo correspondente contendo os indicadores de acesso registrados.
