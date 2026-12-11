@@ -22,6 +22,7 @@ import mtd.service.UsuarioService;
 import mtd.service.relatorio.RelatorioAcessoHTML;
 import mtd.service.relatorio.RelatorioAcessoPDF;
 import mtd.service.relatorio.RelatorioEstatisticaAcessoTemplate;
+import mtd.strategy.FiltroProdutoStrategy;
 import mtd.validator.PedidoValidator;
 import mtd.validator.ProdutoValidator;
 import mtd.validator.UsuarioValidator;
@@ -158,6 +159,14 @@ public class FacadeSingletonController {
 
     public List<Produto> listarTodosProdutos() {
         return produtoService.listarTodosProdutos();
+    }
+
+    /**
+     * Padrão <b>Strategy</b>: filtra os produtos do catálogo usando a
+     * estratégia de busca ou filtragem informada (RF09 e RF10).
+     */
+    public List<Produto> filtrarProdutos(FiltroProdutoStrategy strategy) {
+        return produtoService.filtrarProdutos(strategy);
     }
 
     /**
