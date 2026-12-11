@@ -59,14 +59,15 @@ A arquitetura separa claramente as camadas de **Apresentação (`Main`)**, **Con
 | **5** | **Adapter** | Estrutural (GoF) | `<<Controle / Fronteira>>` | [`AppLogger`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/service/log/AppLogger.java) (*Target*), [`JavaUtilLoggerAdapter`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/infra/log/JavaUtilLoggerAdapter.java) (*Adapter*), `java.util.logging.Logger` (*Adaptee*) | Converte a interface da biblioteca de log (`java.util.logging.Logger`) para o contrato de domínio `AppLogger` consumido pelos `Services`. |
 | **6** | **Template Method** | Comportamental (GoF) | `<<Controle>>` | [`RelatorioEstatisticaAcessoTemplate`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/service/relatorio/RelatorioEstatisticaAcessoTemplate.java), [`RelatorioAcessoHTML`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/service/relatorio/RelatorioAcessoHTML.java), [`RelatorioAcessoPDF`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/service/relatorio/RelatorioAcessoPDF.java) | Define o esqueleto fixo (`final gerarRelatorio`) do cálculo de estatísticas de acesso dos usuários, delegando a formatação para as subclasses `HTML` e `PDF`. |
 | **7** | **State** | Comportamental (GoF) | `<<Controle>>` | [`EstadoPedido`](../../src/main/java/mtd/state/EstadoPedido.java) (*State*), [`AguardandoPagamento`](../../src/main/java/mtd/state/AguardandoPagamento.java), [`AguardandoEnvio`](../../src/main/java/mtd/state/AguardandoEnvio.java), [`Enviado`](../../src/main/java/mtd/state/Enviado.java), [`Entregue`](../../src/main/java/mtd/state/Entregue.java), [`Cancelado`](../../src/main/java/mtd/state/Cancelado.java) (*ConcreteStates*), [`Pedido`](../../src/main/java/mtd/model/Pedido.java) (*Context*) | O ciclo de vida do pedido (Aguardando Pagamento → Aguardando Envio → Enviado → Entregue, com Cancelado antes do envio) é controlado por classes de estado. Cada estado decide quais transições aceita; transições inválidas lançam `TransicaoInvalidaException`. Cada transição é registrada no histórico de auditoria do pedido (RNF06). |
-| **7** | **Command** | Comportamental (GoF) | `<<Controle>>` | [`Command`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/Command.java), [`CommandInvoker`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/CommandInvoker.java), [`CadastrarProdutoCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/produto/CadastrarProdutoCommand.java), [`AtualizarProdutoCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/produto/AtualizarProdutoCommand.java), [`DeletarProdutoCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/produto/DeletarProdutoCommand.java), [`AdicionarUsuarioCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/usuario/AdicionarUsuarioCommand.java), [`AtualizarUsuarioCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/usuario/AtualizarUsuarioCommand.java), [`DeletarUsuarioCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/usuario/DeletarUsuarioCommand.java) | Encapsula operações de usuários e produtos em objetos executáveis e invocados de forma desacoplada. |
-| **8** | **Memento** | Comportamental (GoF) | `<<Entidade / Controle>>` | [`ProdutoMemento`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/memento/ProdutoMemento.java), [`ProdutoCaretaker`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/memento/ProdutoCaretaker.java) | Preserva e restaura estados de um produto sem expor detalhes internos da sua representação. |
+| **8** | **Command** | Comportamental (GoF) | `<<Controle>>` | [`Command`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/Command.java), [`CommandInvoker`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/CommandInvoker.java), [`CadastrarProdutoCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/produto/CadastrarProdutoCommand.java), [`AtualizarProdutoCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/produto/AtualizarProdutoCommand.java), [`DeletarProdutoCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/produto/DeletarProdutoCommand.java), [`AdicionarUsuarioCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/usuario/AdicionarUsuarioCommand.java), [`AtualizarUsuarioCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/usuario/AtualizarUsuarioCommand.java), [`DeletarUsuarioCommand`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/command/usuario/DeletarUsuarioCommand.java) | Encapsula operações de usuários e produtos em objetos executáveis e invocados de forma desacoplada. |
+| **9** | **Memento** | Comportamental (GoF) | `<<Entidade / Controle>>` | [`ProdutoMemento`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/memento/ProdutoMemento.java), [`ProdutoCaretaker`](file:///home/lucas/MTD-marketplace-brechos/src/main/java/mtd/memento/ProdutoCaretaker.java) | Preserva e restaura estados de um produto sem expor detalhes internos da sua representação. |
+| **10** | **Builder** | Criacional (GoF) | `<<Controle>>` | [`PedidoBuilder`](../../src/main/java/mtd/builder/PedidoBuilder.java) (*Builder*), [`EntityFactory`](../../src/main/java/mtd/factory/EntityFactory.java) (*Client*), [`Pedido`](../../src/main/java/mtd/model/Pedido.java) (*Product*) | Monta um `Pedido` por métodos encadeados (`compradorId(...).valorTotal(...).build()`). Sem estado e histórico, o `build()` cria um pedido novo no estado inicial; informando os dois, reconstrói um pedido salvo (uso dos repositórios). Informar apenas um deles lança `IllegalStateException`. O Builder não valida regras de negócio, que continuam no `PedidoValidator`. |
 
 ---
 
 # 4. Diagrama de Classes de Análise e Projeto Atualizado (Mermaid)
 
-O diagrama abaixo consolida tanto os estereótipos de **Análise BCE (`Fronteira`, `Controle`, `Entidade`)** quanto a identificação explícita de todos os **Padrões de Projeto (`Singleton`, `Facade`, `Repository`, `AbstractFactory`, `FactoryMethod`, `Adapter`, `TemplateMethod`)**:
+O diagrama abaixo consolida tanto os estereótipos de **Análise BCE (`Fronteira`, `Controle`, `Entidade`)** quanto a identificação explícita de todos os **Padrões de Projeto (`Singleton`, `Facade`, `Repository`, `AbstractFactory`, `FactoryMethod`, `Adapter`, `TemplateMethod`, `State`, `Builder`)**:
 
 ```mermaid
 classDiagram
@@ -90,8 +91,9 @@ classDiagram
         -instance : FacadeSingletonController$
         -usuarioService : UsuarioService
         -produtoService : ProdutoService
-        -FacadeSingletonController(UsuarioService, ProdutoService)
-        +getInstance(UsuarioService, ProdutoService)$ FacadeSingletonController
+        -pedidoService : PedidoService
+        -FacadeSingletonController(UsuarioService, ProdutoService, PedidoService)
+        +getInstance(UsuarioService, ProdutoService, PedidoService)$ FacadeSingletonController
         +getInstance(RepositoryFactory)$ FacadeSingletonController
         +getInstance(String modo)$ FacadeSingletonController
         +getInstance()$ FacadeSingletonController
@@ -106,6 +108,13 @@ classDiagram
         +listarTodosProdutos() List~Produto~
         +atualizarProduto(Produto produto) void
         +deletarProduto(Long id) void
+        +criarPedido(Pedido pedido) Pedido
+        +buscarPedidoPorId(Long id) Optional~Pedido~
+        +listarTodosPedidos() List~Pedido~
+        +pagarPedido(Long id) void
+        +enviarPedido(Long id) void
+        +entregarPedido(Long id) void
+        +cancelarPedido(Long id) void
         +getQuantidadeTotalEntidadesCadastradas() int
         +gerarRelatorioEstatisticaAcesso(RelatorioEstatisticaAcessoTemplate) String
         +gerarRelatorioAcessoHTML() String
@@ -119,6 +128,7 @@ classDiagram
         <<Controle / AbstractFactory & FactoryMethod>>
         +criarUsuarioRepository() UsuarioRepository
         +criarProdutoRepository() ProdutoRepository
+        +criarPedidoRepository() PedidoRepository
         +selecionarFactory(String modo)$ RepositoryFactory
     }
 
@@ -126,18 +136,21 @@ classDiagram
         <<Controle / ConcreteFactory>>
         +criarUsuarioRepository() UsuarioRepository
         +criarProdutoRepository() ProdutoRepository
+        +criarPedidoRepository() PedidoRepository
     }
 
     class SQLiteRepositoryFactory {
         <<Controle / ConcreteFactory>>
         +criarUsuarioRepository() UsuarioRepository
         +criarProdutoRepository() ProdutoRepository
+        +criarPedidoRepository() PedidoRepository
     }
 
     class EntityFactory {
         <<Controle / FactoryMethod>>
         +criarUsuario(int id, String nome, String email, String senha)$ Usuario
         +criarProduto(Long id, String titulo, String descricao, BigDecimal preco, String tamanho, Long usuarioId)$ Produto
+        +criarPedido(Long compradorId, BigDecimal valorTotal)$ Pedido
     }
 
     %% ==========================================
@@ -486,4 +499,38 @@ classDiagram
     PedidoRepository <|.. PedidoRepositoryRam : implements
     PedidoRepository <|.. PedidoRepositorySQLite : implements
     Usuario "1" <-- "0..*" Pedido : comprador (compradorId)
+
+    %% ==========================================
+    %% PADRAO BUILDER (PEDIDO)
+    %% ==========================================
+    class PedidoBuilder {
+        <<Controle / Builder>>
+        -id : Long
+        -compradorId : Long
+        -valorTotal : BigDecimal
+        -estado : EstadoPedido
+        -historico : List~String~
+        +id(Long id) PedidoBuilder
+        +compradorId(Long compradorId) PedidoBuilder
+        +valorTotal(BigDecimal valorTotal) PedidoBuilder
+        +estado(EstadoPedido estado) PedidoBuilder
+        +historico(List~String~ historico) PedidoBuilder
+        +build() Pedido
+    }
+
+    class PedidoValidator {
+        <<Controle / Validator>>
+        +validar(Pedido pedido) void
+        +validarComprador(Long compradorId) void
+        +validarValorTotal(BigDecimal valorTotal) void
+    }
+
+    EntityFactory ..> PedidoBuilder : usa
+    PedidoBuilder ..> Pedido : constroi
+    PedidoService --> "1" PedidoValidator : valida com
+    PedidoValidator ..> ValidationException : lanca
+    PedidoService --> "1" AppLogger : registra logs via
+    PedidoRepositorySQLite ..> DatabaseOperationException : lanca
+    RamRepositoryFactory ..> PedidoRepositoryRam : cria
+    SQLiteRepositoryFactory ..> PedidoRepositorySQLite : cria
 ```
